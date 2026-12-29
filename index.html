@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf6f7"><title>Мой уход — для любимой</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf6f7;color:#4a2438;font:16px sans-serif}</style></head><body><p id="loading">Открываю твой уход…</p><script>
+(async()=>{
+ try{
+  const names=['p1.txt','p3.txt','p4.txt'];
+  const parts=await Promise.all(names.map(n=>fetch(n+'?v=3',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(n);return r.text()})));
+  const b64=parts.join('').replace(/\s/g,'');
+  const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  let text;
+  if(window.DecompressionStream){
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+   text=await new Response(stream).text();
+  }else{
+   await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+   text=new TextDecoder('utf-8').decode(pako.ungzip(bytes));
+  }
+  text=text.replace('<title>Мой уход — для любимой девчонки</title>','<title>Мой уход — для любимой</title>');
+  const svg="<svg class=\"ribbon-heart\" viewBox=\"0 0 180 150\" role=\"img\" aria-label=\"Сердечко из красно-розовой ленты\"><defs><linearGradient id=\"rbG\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d4143b\"/><stop offset=\".48\" stop-color=\"#ef476f\"/><stop offset=\"1\" stop-color=\"#ff8fab\"/></linearGradient><linearGradient id=\"rbF\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#a80d2c\"/><stop offset=\"1\" stop-color=\"#ff7096\"/></linearGradient></defs><path d=\"M90 126 C73 112 29 83 29 48 C29 23 57 15 75 29 C83 35 88 43 90 48 C92 43 97 35 105 29 C123 15 151 23 151 48 C151 83 107 112 90 126\" fill=\"none\" stroke=\"url(#rbG)\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M36 42 C38 29 55 23 68 31\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".34\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M84 119 L76 139 L90 132 L103 140 L96 120\" fill=\"url(#rbF)\"/><path d=\"M83 120 Q90 114 97 120 Q91 128 83 120\" fill=\"#c41237\"/></svg>";
+  const extra='<style>.hero-ribbon-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}.hero-ribbon-row .overline{margin-bottom:0}.ribbon-heart{width:92px;height:78px;flex-shrink:0;overflow:visible}</style>';
+  text=text.replace('</head>',extra+'</head>');
+  text=text.replace('<p class="overline" id="today-date">Персональная программа</p>','<div class="hero-ribbon-row"><p class="overline" id="today-date">Персональная программа</p>'+svg+'</div>');
+  text=text.replace('<em>для любимой девчонки</em>','<em>для любимой</em>');
+  document.open();document.write(text);document.close();
+ }catch(e){document.getElementById('loading').textContent='Не удалось загрузить страницу. Проверь интернет и открой в Safari или Chrome.';}
+})();
+</script></body></html>
